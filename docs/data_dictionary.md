@@ -1,0 +1,15 @@
+# Data dictionary: `data/restaurants_raw.csv`
+
+One row per restaurant listing. Defect counts are taken after removing the 45 duplicate rows, so they are out of 1620 rows covering all twelve cities. They come from `outputs/part_a_results.txt`, except the `is_chain` count, which comes from `outputs/part_a_extra.txt`.
+
+| Table | Column | Meaning | Unit or allowed values | Owning team | Data-quality risk |
+|---|---|---|---|---|---|
+| restaurants_raw | `restaurant_id` | Listing number | Whole number, one per listing | Catalog operations | The raw file repeats 45 rows (1665 before, 1620 after), so ids repeat and counting raw rows overstates the number of listings. |
+| restaurants_raw | `restaurant_name` | Name of the restaurant | Free text | Restaurant onboarding | Names are free text with a number on the end, so they cannot reliably show which listings are branches of the same business; use `restaurant_id` to identify a listing. |
+| restaurants_raw | `city` | City of the listing | Twelve cities after cleaning; eight Tier-1 cities are in scope | City operations | **Inconsistent spelling:** 24 raw spellings for 12 cities (old names, case, trailing spaces). Uncorrected, a filter on city names would silently lose Tier-1 rows. Also, 363 rows are Tier-2 and out of scope. |
+| restaurants_raw | `cuisine` | Main cuisine | Twelve cuisines after cleaning | Cuisine category managers | **Inconsistent spelling:** 21 raw spellings for 12 cuisines (case, hyphens, trailing spaces, `Fastfood`). Uncorrected, one cuisine splits into several smaller groups and its total is understated. |
+| restaurants_raw | `price_for_two` | Typical price for two people | INR; valid up to INR 3000 | Pricing and menu partnerships | **Impossible values:** 13 prices above INR 3000, consistent with an extra zero. They are replaced by the median, INR 370, which places all 13 in the Mid tier whatever their true price. |
+| restaurants_raw | `rating` | Average customer rating | 0 to 5 | Restaurant quality | **Blanks and impossible values:** 109 blank and 14 above 5 (a missing decimal point). Blanks are filled with the mean 4.0911 and impossible values with the median 4.1000, which pulls cuisine averages towards each other. |
+| restaurants_raw | `rating_count` | Number of ratings behind `rating` | Whole number | Customer insights | This analysis does not weight by it, so a rating based on few customers counts as much as one based on many; rows with a blank `rating` still show a count. |
+| restaurants_raw | `monthly_orders` | Orders received in one month | Whole number, 0 or more | Order analytics | **Impossible values:** 13 negative counts. They are replaced by the median 278.0000. If left in, they would subtract from the North Star. It also covers one month only, so seasonality cannot be seen. |
+| restaurants_raw | `is_chain` | Whether the restaurant belongs to a chain | `Yes` or `No` | Key accounts (chain partnerships) | **Inconsistent spelling:** 89 rows hold something other than exactly `Yes` or `No` (`yes`, `Y`, `no`, `N`). Counting only `Yes` would understate the chain share. |
